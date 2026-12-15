@@ -13,6 +13,7 @@ import { Some } from "../../types/option";
 import Config from "../../Config";
 import { createBoxSchema } from "../schema/createBox";
 import { editBoxSchema } from "../schema/editBox";
+import { filterSchema } from "../schema/filter";
 import posts from "../storage/posts";
 import posters from "../storage/posters";
 import { getEmailPosts } from "../operations/getEmailPosts";
@@ -206,7 +207,7 @@ const boxAdminViews = express()
 	)
 	.post("/admin/:id/maintainers", (req, res) =>
 		match(parse(addMaintainerPayloadSchema, req.body))
-			.with(Ok(P.select()), async ({ email: address, permissions, kill, details, delete: canDelete }) =>
+			.with(Ok(P.select()), async ({ email: address, permissions, kill, details, delete: canDelete, filter }) =>
 				match(
 					await boxesClient.setMaintainer({
 						userId: res.locals.email.id,
@@ -217,6 +218,7 @@ const boxAdminViews = express()
 							canSetDetails: details,
 							canKill: kill,
 							canDelete,
+							canSetFilter: filter,
 						},
 					}),
 				)
@@ -255,6 +257,17 @@ const boxAdminViews = express()
 					.exhaustive(),
 			)
 			.otherwise(() => res.sendStatus(400)),
+	)
+	.post("/admin/:id/filter", (req, res) =>
+		match(parse(filterSchema, req.body))
+			.with(Ok(P.select()), async (filter) =>
+				match(await boxesClient.setFilter(req.params.id, res.locals.email.id, filter))
+					.with(Ok(), () => res.redirect(`/toolbox/boxes/admin/${req.params.id}?message=success`)) // TODO express-session here
+					.with(Err(Failure.FORBIDDEN), () => res.sendStatus(403))
+					.with(Err(Failure.MISSING_DEPENDENCY), () => res.sendStatus(404))
+					.exhaustive(),
+			)
+			.otherwise(({ value }) => res.status(400).send(value)),
 	)
 	.post("/admin/:id/archive", deleteBoxProcedure(true))
 	.post("/admin/:id/restore", deleteBoxProcedure(false))

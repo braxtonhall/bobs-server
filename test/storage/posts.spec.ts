@@ -34,9 +34,40 @@ describe("posts", () => {
 				Ok({
 					createdAt: expect.any(Date),
 					id: expect.any(String),
+					dead: false,
 					parent: null,
 				}),
 			);
+		});
+
+		describe("with a spam filter", () => {
+			beforeAll(() =>
+				db.box.update({
+					where: { id: info.boxId },
+					data: { filter: "casino\nbuy * now\nhref" },
+				}),
+			);
+			afterAll(() => db.box.update({ where: { id: info.boxId }, data: { filter: "" } }));
+
+			it.each([
+				["a disguised phrase", "Visit my C4ѕ!n0", "Nobody"],
+				["a wildcard", "BUY it now", "Nobody"],
+				["a link", '<a href="https://example.com">hi</a>', "Nobody"],
+				["the author", "hello", "casino bob"],
+			])("should kill a post with %s", async (_, content, from) => {
+				const post = await posts.create({ boxId: info.boxId, content, from, posterId: info.posterId });
+				expect(post).toEqual(Ok(expect.objectContaining({ dead: true })));
+			});
+
+			it("should not kill a clean post", async () => {
+				const post = await posts.create({
+					boxId: info.boxId,
+					content: "buy it later, now",
+					from: "Nobody",
+					posterId: info.posterId,
+				});
+				expect(post).toEqual(Ok(expect.objectContaining({ dead: false })));
+			});
 		});
 
 		it("should fail to create a post if the box does not exist", async () => {

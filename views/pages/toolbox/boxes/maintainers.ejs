@@ -23,6 +23,7 @@
 						<th>can update moderators</th>
 						<th>can archive box</th>
 						<th>can edit box details</th>
+						<th>can edit spam filter</th>
 						<th>save</th>
 						<th>remove</th>
 					</tr>
@@ -88,6 +89,19 @@
 							<input type="checkbox" name="details" title="details" form="<%=permission.emailId%>" />
 							<% } %>
 						</td>
+						<td>
+							<% if (permission.canSetFilter) { %>
+							<input
+								type="checkbox"
+								name="filter"
+								title="spam filter"
+								form="<%=permission.emailId%>"
+								checked
+							/>
+							<% } else { %>
+							<input type="checkbox" name="filter" title="spam filter" form="<%=permission.emailId%>" />
+							<% } %>
+						</td>
 						<td><button form="<%=permission.emailId%>">save</button></td>
 						<td>
 							<form method="post" action="/toolbox/boxes/admin/<%= boxId %>/maintainers/delete">
@@ -121,6 +135,9 @@
 						</td>
 						<td>
 							<input type="checkbox" name="details" title="details" form="new-maintainer" />
+						</td>
+						<td>
+							<input type="checkbox" name="filter" title="spam filter" form="new-maintainer" />
 						</td>
 						<td><button form="new-maintainer">add</button></td>
 						<td></td>

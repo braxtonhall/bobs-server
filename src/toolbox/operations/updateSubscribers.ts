@@ -64,6 +64,9 @@ export const updateSubscribers = () =>
 								boxId: box.id,
 							},
 							{
+								dead: false,
+							},
+							{
 								// Don't notify because of MY posts
 								OR: [{ emailId: null }, { NOT: { emailId: email.id } }],
 							},

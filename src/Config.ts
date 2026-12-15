@@ -39,6 +39,7 @@ export default z
 		DEFAULT_MAX_LENGTH: z.coerce.number().int().positive().default(100),
 		DESCRIPTION_MAX_LENGTH: z.coerce.number().int().positive().default(500),
 		COMMENT_MAX_LENGTH: z.coerce.number().int().positive().default(2000),
+		FILTER_MAX_LENGTH: z.coerce.number().int().positive().default(5000),
 		SUBSCRIPTION_DIGEST_INTERVAL_HOURS: z.coerce.number().nonnegative().default(4),
 		SUBSCRIPTION_DIGEST_DELAY_HOURS: z.coerce.number().nonnegative().default(12),
 		REMINDER_INTERVAL_HOURS: z.coerce.number().nonnegative().default(4),

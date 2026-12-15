@@ -7,6 +7,7 @@ import { Failure } from "../../types/failure";
 import boxes from "./boxes";
 import { None, Option, Some } from "../../types/option";
 import { DateTime } from "luxon";
+import { isSpam } from "../spam";
 
 type CreatePost = {
 	emailId?: string;
@@ -29,7 +30,10 @@ export type InternalPost = Awaited<ReturnType<typeof listInternal>>[number];
 
 const create = ({ emailId, content, posterId, boxId, from, parentId }: CreatePost) =>
 	transaction(async () => {
-		const result = await db.box.findUnique({ where: { id: boxId }, select: { deleted: true } });
+		const result = await db.box.findUnique({
+			where: { id: boxId },
+			select: { deleted: true, filter: true },
+		});
 		if (result === null) {
 			return Err(Failure.MISSING_DEPENDENCY);
 		} else if (result.deleted === true) {
@@ -44,10 +48,12 @@ const create = ({ emailId, content, posterId, boxId, from, parentId }: CreatePos
 				from,
 				parentId,
 				notified: parentId === undefined,
+				dead: isSpam(result, [content, from]),
 			},
 			select: {
 				id: true,
 				createdAt: true,
+				dead: true,
 				parent: {
 					select: {
 						id: true,

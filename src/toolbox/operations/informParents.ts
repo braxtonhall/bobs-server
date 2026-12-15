@@ -40,14 +40,10 @@ export const informParents = () =>
 			where: {
 				parentId: { notIn: null },
 				notified: false,
+				dead: false,
 				createdAt: {
 					// No longer can be deleted
 					lte: now.minus({ minute: Config.DELETION_TIME_MIN }).toJSDate(),
-					gt: now
-						// Add one in case it's configured as zero
-						.minus({ hour: (Config.SUBSCRIPTION_DIGEST_DELAY_HOURS + 1) * 2 })
-						.minus({ minute: Config.DELETION_TIME_MIN }) // in case this is larger than above
-						.toJSDate(),
 				},
 			},
 			select: {
