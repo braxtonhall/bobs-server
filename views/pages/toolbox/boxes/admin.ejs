@@ -55,6 +55,23 @@
 			</form>
 			<% } %>
 
+			<% if (permissions.canSetFilter) { %>
+			<form method="post" class="filter-form" action="/toolbox/boxes/admin/<%= id %>/filter">
+				<label for="filter" class="filter-label">spam filter</label>
+				<textarea
+					class="filter-input"
+					id="filter"
+					name="filter"
+					maxlength="<%=Config.FILTER_MAX_LENGTH%>"
+					placeholder="one phrase per line, * matches any letters"
+				>
+<%= filter %></textarea
+				>
+
+				<button class="filter-save">submit</button>
+			</form>
+			<% } %>
+
 			<% if (permissions.canSetPermissions) { %>
 			<a href="/toolbox/boxes/admin/<%=id%>/maintainers">manage maintainers</a>
 			<% } %>

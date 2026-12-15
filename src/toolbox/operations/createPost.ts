@@ -22,24 +22,27 @@ export const createPost = async (
 		return match(optionParent)
 			.with(Some(P.select()), async (parent) => {
 				const email = unwrapOr(await emails.get(address), null);
+				const posterId = await posters.getId(ip);
 				const creationResult = await posts.create({
 					boxId,
 					content,
 					from,
 					parentId: parent?.id,
 					emailId: email?.id,
-					posterId: await posters.getId(ip),
+					posterId,
 				});
-
-				if (email?.confirmed === false) {
-					await startVerificationForReplies(email.address);
-				}
 
 				if (creationResult.type === "err") {
 					return creationResult;
 				}
 
 				const post = creationResult.value;
+				if (post.dead) {
+					await posters.updateKarma(posterId);
+				} else if (email?.confirmed === false) {
+					await startVerificationForReplies(email.address);
+				}
+
 				return Ok({
 					id: post.id,
 					createdAt: post.createdAt,

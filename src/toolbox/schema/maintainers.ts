@@ -12,5 +12,6 @@ export const addMaintainerPayloadSchema = removeMaintainerPayloadSchema.and(
 		kill: checkboxSchema,
 		delete: checkboxSchema,
 		permissions: checkboxSchema,
+		filter: checkboxSchema,
 	}),
 );

@@ -93,6 +93,7 @@ const getDetails = (id: string, userId: string, postCount: number, cursor?: stri
 									{ canSetDetails: true },
 									{ canDelete: true },
 									{ canSetPermissions: true },
+									{ canSetFilter: true },
 								],
 							},
 						},
@@ -105,6 +106,7 @@ const getDetails = (id: string, userId: string, postCount: number, cursor?: stri
 				origin: true,
 				deleted: true,
 				stylesheet: true,
+				filter: true,
 				posts: {
 					cursor: cursor ? { id: cursor } : undefined,
 					orderBy: { sort: "desc" },
@@ -131,6 +133,7 @@ const getDetails = (id: string, userId: string, postCount: number, cursor?: stri
 						canSetDetails: true,
 						canDelete: true,
 						canSetPermissions: true,
+						canSetFilter: true,
 						email: {
 							select: {
 								address: true,
@@ -150,6 +153,7 @@ const getDetails = (id: string, userId: string, postCount: number, cursor?: stri
 						canSetPermissions: true,
 						canDelete: true,
 						canSetDetails: true,
+						canSetFilter: true,
 					} satisfies Omit<(typeof result.permissions)[number], "email">);
 				return Some({
 					...result,
@@ -177,6 +181,7 @@ const list = async (userId: string, deleted: boolean, count: number, cursor?: st
 								{ canSetDetails: true },
 								{ canDelete: true },
 								{ canSetPermissions: true },
+								{ canSetFilter: true },
 							],
 						},
 					},
@@ -230,6 +235,18 @@ const setBoxDeletion = async (
 	transaction(
 		ifCanEditBox({ boxId: id, userId }, "canDelete", async () => {
 			await db.box.update({ where: { id }, data: { deleted }, select: { deleted: true } });
+			return Ok();
+		}),
+	);
+
+const setFilter = async (
+	id: string,
+	userId: string,
+	data: { filter: string },
+): Promise<Result<undefined, Failure.MISSING_DEPENDENCY | Failure.FORBIDDEN>> =>
+	transaction(
+		ifCanEditBox({ boxId: id, userId }, "canSetFilter", async () => {
+			await db.box.update({ where: { id }, data, select: { id: true } });
 			return Ok();
 		}),
 	);
@@ -322,6 +339,7 @@ export default {
 	list,
 	getDetails,
 	setBoxDeletion,
+	setFilter,
 	setMaintainer,
 	removeMaintainer,
 	getMaintainers,
